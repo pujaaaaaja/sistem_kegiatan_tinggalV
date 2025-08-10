@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-
+use Illuminate\Support\Facades\Storage;
 
 class Kegiatan extends Model
 {
@@ -15,15 +15,20 @@ class Kegiatan extends Model
 
     protected $fillable = [
         'nama_kegiatan',
+        'ket_kegiatan',        // TAMBAH: Field untuk deskripsi kegiatan
         'tanggal_kegiatan',
         'sktl_path',
         'sktl_penyerahan_path',
         'proposal_id',
         'tim_id',
         'status_kegiatan',
+        'status_akhir',        // TAMBAH: Field untuk status akhir
         'tahapan',
-        'created_by', // PERBAIKAN: Menambahkan 'created_by' ke dalam $fillable.
+        'created_by',
     ];
+
+    // TAMBAH: Accessor untuk URL file
+    protected $appends = ['sktl_url', 'sktl_penyerahan_url'];
 
     public function proposal(): BelongsTo
     {
@@ -38,7 +43,6 @@ class Kegiatan extends Model
     public function dokumentasi(): HasMany
     {
         return $this->hasMany(DokumentasiKegiatan::class);
-        
     }
 
     public function beritaAcara(): HasOne
@@ -50,10 +54,27 @@ class Kegiatan extends Model
     {
         return $this->belongsTo(User::class, 'created_by');
     }
+
     public function kontrak(): HasOne
     {
         return $this->hasOne(Kontrak::class, 'kegiatan_id');
-        
     }
-    
+
+    // TAMBAH: Accessor untuk SKTL observasi URL
+    public function getSktlUrlAttribute()
+    {
+        if ($this->sktl_path) {
+            return Storage::url($this->sktl_path);
+        }
+        return null;
+    }
+
+    // TAMBAH: Accessor untuk SKTL penyerahan URL
+    public function getSktlPenyerahanUrlAttribute()
+    {
+        if ($this->sktl_penyerahan_path) {
+            return Storage::url($this->sktl_penyerahan_path);
+        }
+        return null;
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TahapanKegiatan;
 use App\Http\Requests\StoreKegiatanRequest;
 use App\Http\Requests\UpdateKegiatanRequest;
 use App\Http\Resources\KegiatanResource;
@@ -60,20 +61,32 @@ class KegiatanController extends Controller
      */
     public function store(StoreKegiatanRequest $request)
     {
-        $data = $request->validated();
-        
-        // --- PERBAIKAN DI SINI ---
-        // Mengubah 'user_id' menjadi 'created_by' agar sesuai dengan nama kolom di database.
-        $data['created_by'] = Auth::id();
+        $validated = $request->validate([
+            'nama_kegiatan' => 'required|string|max:255',
+            'deskripsi_kegiatan' => 'nullable|string', // PASTIKAN ini ada
+            'tanggal_kegiatan' => 'required|date',
+            'proposal_id' => 'nullable|exists:proposals,id',
+            'tim_id' => 'required|exists:tims,id',
+            'sktl_path' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+        ]);
 
+        $filePath = null;
         if ($request->hasFile('sktl_path')) {
-            $data['sktl_path'] = $request->file('sktl_path')->store('sktl', 'public');
+            $filePath = $request->file('sktl_path')->store('sktl', 'public');
         }
 
-        Kegiatan::create($data);
+        Kegiatan::create([
+            'nama_kegiatan' => $validated['nama_kegiatan'],
+            'ket_kegiatan' => $validated['deskripsi_kegiatan'], // MAPPING yang benar
+            'tanggal_kegiatan' => $validated['tanggal_kegiatan'],
+            'proposal_id' => $validated['proposal_id'],
+            'tim_id' => $validated['tim_id'],
+            'sktl_path' => $filePath,
+            'created_by' => Auth::id(),
+            'tahapan' => TahapanKegiatan::PERJALANAN_DINAS,
+        ]);
 
-        // Arahkan ke halaman manajemen kegiatan setelah berhasil
-        return to_route('kegiatan.index')->with('success', 'Kegiatan berhasil dibuat.');
+        return redirect()->route('kegiatan.index')->with('success', 'Kegiatan berhasil dibuat.');
     }
     /**
      * Display the specified resource.

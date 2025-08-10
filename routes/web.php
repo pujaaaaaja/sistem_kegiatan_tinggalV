@@ -42,7 +42,6 @@ Route::middleware('auth')->group(function () {
     });
 
     // --- Rute Bersama untuk Kadis, Kabid & Admin ---
-    // Proposal yang disetujui kini dapat diakses oleh Kadis dan Kabid melalui rute yang sama.
     Route::middleware(['role:kadis|kabid|admin'])->group(function() {
         Route::get('/proposal-disetujui', [ProposalController::class, 'approvedIndex'])->name('kabid.proposal.index');
     });
@@ -51,14 +50,12 @@ Route::middleware('auth')->group(function () {
     Route::middleware(['role:kadis|admin'])->group(function () {
         Route::get('/verifikasi-proposal', [VerifikasiProposalController::class, 'index'])->name('verifikasi.proposal.index');
         Route::patch('/verifikasi-proposal/{proposal}', [VerifikasiProposalController::class, 'update'])->name('verifikasi.proposal.update');
-        // Rute proposal-disetujui telah dipindahkan ke grup bersama di atas
     });
 
     // --- Rute untuk Role: Kabid & Admin ---
     Route::middleware(['role:kabid|admin'])->group(function () {
         Route::resource('tim', TimController::class);
         Route::resource('kegiatan', KegiatanController::class);
-        // Rute proposal-disetujui telah dipindahkan ke grup bersama di atas
         Route::get('/manajemen-penyerahan', [ManajemenPenyerahanController::class, 'index'])->name('manajemen.penyerahan.index');
         Route::patch('/manajemen-penyerahan/{kegiatan}', [ManajemenPenyerahanController::class, 'update'])->name('manajemen.penyerahan.update');
     });
@@ -68,11 +65,17 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [PegawaiController::class, 'myIndex'])->name('myIndex');
         Route::post('/{kegiatan}/konfirmasi-kehadiran', [PegawaiController::class, 'konfirmasiKehadiran'])->name('confirmKehadiran');
         Route::post('/{kegiatan}/observasi', [PegawaiController::class, 'storeObservasi'])->name('storeObservasi');
+        Route::post('/{kegiatan}/lanjut-tahap-berikutnya', [PegawaiController::class, 'lanjutTahapBerikutnya'])->name('lanjutTahapBerikutnya');
         Route::post('/{kegiatan}/penyerahan', [PegawaiController::class, 'storePenyerahan'])->name('storePenyerahan');
-        //Route::post('/{kegiatan}/selesaikan', [PegawaiController::class, 'selesaikanKegiatan'])->name('selesaikan');
         Route::post('/{kegiatan}/berita-acara', [PegawaiController::class, 'storeBeritaAcara'])->name('storeBeritaAcara');
-        Route::patch('/{kegiatan}/status-akhir', [PegawaiController::class, 'updateStatusAkhir'])->name('updateStatus');
+        
+        // --- PERBAIKAN ---
+        // Nama rute diubah dari 'updateStatus' menjadi 'updateStatusAkhir' agar konsisten dengan nama method di controller.
+        Route::patch('/{kegiatan}/status-akhir', [PegawaiController::class, 'updateStatusAkhir'])->name('updateStatusAkhir');
+        
         Route::post('/{kegiatan}/upload-pihak-ketiga', [PegawaiController::class, 'uploadPihakKetiga'])->name('uploadPihakKetiga');
+        Route::post('/{kegiatan}/kebutuhan', [PegawaiController::class, 'storeKebutuhan'])->name('storeKebutuhan');
+        Route::post('/{kegiatan}/kontrak', [PegawaiController::class, 'storeKontrak'])->name('storeKontrak');
     });
 
     // --- Rute KHUSUS Admin ---
